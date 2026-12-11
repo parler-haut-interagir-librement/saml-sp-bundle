@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89fb02b2a7251a2a6e5e1de2b6ff09db30db1001d98cb578d012633f969400db -->
+<!-- phil-dev source-sha256=bf52728780e2a4fc2e12348f570128b195d12479b2cf846069395fb9ac3d8098 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,13 @@ Tous les changements notables de `phil/saml-sp-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.3-alpha - 2026-12-11
 
-La prochaine version est la 0.1.2-alpha.
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 
