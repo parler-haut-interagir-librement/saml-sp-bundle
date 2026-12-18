@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=144c6017c35bda83096029cd59f6066031ebadc357d11a086370b90f25379ef0 -->
+<!-- phil-dev source-sha256=528b6d35d10fcb36f0709c33a71b15cba2640d1c0c5c00b713862d3bab37f092 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/saml-sp-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.5-alpha - 2026-12-18
+
+### Modifié
+
+- Accepte `phil/url` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+
+### Sécurité
+
+- Refuse `symfony/cache` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/cache` `CVE-2026-149635` (élevé) et `CVE-2026-149637` (élevé).
 
 ## 0.1.4-alpha - 2026-12-16
 
