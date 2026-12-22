@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=528b6d35d10fcb36f0709c33a71b15cba2640d1c0c5c00b713862d3bab37f092 -->
+<!-- phil-dev source-sha256=27681b29aeacdd9682a1f2f9c1943f29fc45aa1123fd48f2b9ade2cd524bfcf1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `phil/saml-sp-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-22
+
+### Ajouté
+
+- `shared_pool`, désactivé par défaut : déclare que chaque serveur partage le magasin de `cache_pool`, quand sa
+  définition ne le dit pas.
+- `PoolLocality::isShared()` : si une réserve est sur l'adaptateur Redis, Valkey, Memcached, PDO, Doctrine DBAL, MongoDB
+  ou Couchbase de Symfony.
+
+### Modifié
+
+- Exige `phil/saml-sp` 0.2, dont le `LogoutProcessor` reçoit la garde de rejeu ; les versions plus anciennes ne sont
+  plus acceptées.
+
+### Sécurité
+
+- Dans l'environnement `prod`, sans base de données, le conteneur ne se construit pas quand rien ne dit que chaque
+  serveur partage `cache_pool` — une classe de l'application, `TagAwareAdapter`, une chaîne de réserves —, sauf avec
+  `shared_pool` ou `single_server` : une telle réserve était tenue pour partagée, y compris `cache.app.taggable` sur le
+  système de fichiers.
+- Une requête de déconnexion envoyée de nouveau est refusée avec 400, ni annoncée ni répondue : son ID est retenu avec
+  les assertions acceptées, dans la même table ou la même réserve de cache.
 
 ## 0.1.5-alpha - 2026-12-18
 
