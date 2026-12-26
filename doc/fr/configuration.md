@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=97a86a9892289000feaaac8e198af76684b76a1ebf3e98fc7d2d70c6a9f9a161 -->
+<!-- phil-dev source-sha256=785a1ce4b72ebfd060d96709060afa4fa4c45656cce4c1f6adf167b81b2226c9 -->
 # Configuration
 
 ```yaml
 phil_saml_sp:
     enabled: true
     entity_id: ~                       # the address of the metadata of each identity provider by default
+    public_origin: ~                   # e.g. https://app.example.org; needed in prod without framework.trusted_hosts
     signing:                           # required unless sign_requests is false
         certificate: '%env(file:resolve:SAML_SP_CERTIFICATE)%'
         private_key: '%env(file:resolve:SAML_SP_PRIVATE_KEY)%'
@@ -56,15 +57,21 @@ phil_saml_sp:
 ## Le fournisseur de service
 
 - `entity_id` : l'identifiant d'entité sous lequel les fournisseurs d'identité connaissent l'application. Par défaut,
-  chaque fournisseur d'identité reçoit l'adresse de sa route de métadonnées, `https://app.example.org/saml/acme/metadata`,
-  de sorte que chaque organisation enregistre sa propre application ; donnez une seule valeur pour la partager.
+  chaque fournisseur d'identité reçoit l'adresse de sa route de métadonnées,
+  `https://app.example.org/saml/acme/metadata`, de sorte que chaque organisation enregistre sa propre application ;
+  donnez une seule valeur pour la partager.
+- `public_origin` : l'adresse du site — un schéma, un hôte et un port, sans chemin — sur laquelle est chaque adresse
+  donnée aux fournisseurs d'identité. Sans elle, ces adresses suivent l'hôte de la requête, que
+  `framework.trusted_hosts` doit alors borner : dans l'environnement `prod`, le bundle refuse de démarrer sans l'un des
+  deux. Voir [Sécurité](security.md#lhôte).
 - `signing` : la paire de clés des signatures, en PEM. `%env(file:resolve:…)%` la lit dans le fichier que nomme une
   variable d'environnement. Une clé avec phrase secrète la donne dans `passphrase`.
 - `encryption` : les paires de clés qui déchiffrent les assertions chiffrées ; leurs certificats sont publiés dans les
   métadonnées. La paire de signature peut y être donnée de nouveau.
 - `name_id_format` : le format que demandent les requêtes. Microsoft Entra ID et Okta envoient leur propre valeur par
   défaut quand aucun n'est demandé.
-- `sign_requests` : si les requêtes sont signées. Les messages de déconnexion le sont toujours.
+- `sign_requests` : si les requêtes sont signées. Les messages de déconnexion le sont toujours :
+  sans `signing`, les métadonnées ne publient aucun service de déconnexion.
 
 ### Renouvellement des clés
 
@@ -87,7 +94,8 @@ phil_saml_sp:
 ## Où vont les gens
 
 - `default_target_path` : après une connexion qui n'a nommé aucune `target`.
-- `logout_target_path` : après que le fournisseur d'identité confirme une déconnexion.
+- `logout_target_path` : après que le fournisseur d'identité confirme une déconnexion, ou en demande une à laquelle
+  on ne peut pas répondre.
 
 ## Services
 
@@ -111,7 +119,7 @@ phil_saml_sp:
   réserves — ; mettez-le à `true` une fois son magasin reconnu comme partagé. Il ne lève pas le refus d'une réserve
   reconnue comme locale.
 - `metadata_lifetime`, `request_lifetime` : combien de temps les métadonnées récupérées et une requête en attente sont
-  gardées.
+  gardées ; un `cacheDuration` plus court dans les métadonnées borne la première durée.
 - `clock` : l'horloge PSR-20 de chaque contrôle de temps, et de l'expiration du témoin qui lie une connexion à son
   navigateur.
 - `http_client` : le client avec lequel les métadonnées sont récupérées, enveloppé par phil/safe-http.
@@ -121,8 +129,9 @@ phil_saml_sp:
 
 La clé — de 1 à 64 lettres minuscules, chiffres, `_` ou `-` — fait partie des routes du fournisseur d'identité.
 
-- `metadata_url`, `metadata_file`, `metadata_xml` : d'où viennent les métadonnées, exactement une source. Une adresse est
-  en HTTPS, récupérée par phil/safe-http et gardée `metadata_lifetime` secondes ; un fichier est lu à chaque requête.
+- `metadata_url`, `metadata_file`, `metadata_xml` : d'où viennent les métadonnées, exactement une source. Une adresse
+  est en HTTPS, récupérée par phil/safe-http et gardée `metadata_lifetime` secondes ; un fichier est lu à chaque
+  requête.
 - `metadata_certificates` : quand il est défini, les métadonnées doivent être signées avec l'un d'eux.
 - `entity_id` : l'identifiant d'entité à lire dans des métadonnées qui en décrivent plusieurs, et contrôlé autrement.
 - `preset` : les noms de revendications de [Microsoft Entra ID](entra-id.md#revendications),
